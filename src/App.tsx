@@ -38,8 +38,9 @@ function parseHashRoute(hash: string): { view: ViewId; lessonId?: string } | nul
   return null;
 }
 
-function formatHash(view: ViewId, lessonId: string): string {
-  return view === 'docs' ? `#docs/${lessonId}` : '#start';
+function formatHash(view: ViewId, lessonId: string | null): string {
+  if (view === 'start') return '#start';
+  return lessonId ? `#docs/${lessonId}` : '#docs';
 }
 
 export default function App() {
@@ -53,7 +54,11 @@ export default function App() {
   const [completedLessons, setCompletedLessons] = useState<string[]>(() =>
     readStringArray(STORAGE_KEYS.completedLessons)
   );
-  const [activeLessonId, setActiveLessonId] = useState<string>(() => {
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(() => {
+    const route = parseHashRoute(window.location.hash);
+    return route?.lessonId ?? null;
+  });
+  const [lastLessonId, setLastLessonId] = useState<string | null>(() => {
     const route = parseHashRoute(window.location.hash);
     if (route?.lessonId) return route.lessonId;
     try {
@@ -62,7 +67,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    return LESSONS[0].id;
+    return null;
   });
 
   useEffect(() => {
@@ -77,8 +82,11 @@ export default function App() {
       const route = parseHashRoute(window.location.hash);
       if (!route) return;
       setActiveView(route.view);
-      if (route.lessonId) {
-        setActiveLessonId(route.lessonId);
+      if (route.view === 'docs') {
+        setActiveLessonId(route.lessonId ?? null);
+        if (route.lessonId) {
+          setLastLessonId(route.lessonId);
+        }
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -106,11 +114,15 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.lastLesson, activeLessonId);
+      if (lastLessonId) {
+        localStorage.setItem(STORAGE_KEYS.lastLesson, lastLessonId);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.lastLesson);
+      }
     } catch {
       // ignore
     }
-  }, [activeLessonId]);
+  }, [lastLessonId]);
 
   const handleToggleStep = (stepId: string) => {
     setDoneSteps((prev) =>
@@ -126,9 +138,24 @@ export default function App() {
     );
   };
 
+  const handleSelectView = (view: ViewId) => {
+    if (view === 'docs') {
+      setActiveLessonId(null);
+    }
+    setActiveView(view);
+  };
+
+  const handleSelectLesson = (lessonId: string | null) => {
+    setActiveLessonId(lessonId);
+    if (lessonId) {
+      setLastLessonId(lessonId);
+    }
+  };
+
   const handleOpenLesson = (lessonId: string) => {
     if (LESSONS.some((l) => l.id === lessonId)) {
       setActiveLessonId(lessonId);
+      setLastLessonId(lessonId);
       setActiveView('docs');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -137,14 +164,15 @@ export default function App() {
   const handleReset = () => {
     setDoneSteps([]);
     setCompletedLessons([]);
-    setActiveLessonId(LESSONS[0].id);
+    setActiveLessonId(null);
+    setLastLessonId(null);
     setActiveView('start');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100">
-      <Header activeView={activeView} onSelectView={setActiveView} />
+      <Header activeView={activeView} onSelectView={handleSelectView} />
 
       <main>
         {activeView === 'start' && (
@@ -153,6 +181,7 @@ export default function App() {
             onToggleStep={handleToggleStep}
             onOpenLesson={handleOpenLesson}
             onOpenDocs={() => {
+              setActiveLessonId(null);
               setActiveView('docs');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -162,7 +191,8 @@ export default function App() {
         {activeView === 'docs' && (
           <LessonReader
             activeLessonId={activeLessonId}
-            onSelectLesson={setActiveLessonId}
+            lastLessonId={lastLessonId}
+            onSelectLesson={handleSelectLesson}
             completedIds={completedLessons}
             onToggleComplete={handleToggleLesson}
           />

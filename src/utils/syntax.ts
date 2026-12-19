@@ -11,6 +11,7 @@ import 'prismjs/components/prism-toml';
 import 'prismjs/components/prism-rust';
 import 'prismjs/components/prism-bash';
 import 'prismjs/components/prism-powershell';
+import 'prismjs/components/prism-sql';
 
 const LANGUAGE_MAP: Record<string, string> = {
   ts: 'typescript',
@@ -32,6 +33,7 @@ const LANGUAGE_MAP: Record<string, string> = {
   shell: 'bash',
   powershell: 'powershell',
   ps1: 'powershell',
+  sql: 'sql',
 };
 
 const TERMINAL_LANGUAGES = new Set(['bash', 'sh', 'shell', 'powershell', 'ps1']);

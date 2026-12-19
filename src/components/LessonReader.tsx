@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, LayoutGrid } from 'lucide-react';
 import { LESSONS, SECTIONS } from '../data/curriculum';
 import {
   LAYER_DEFS,
@@ -9,10 +9,12 @@ import {
 } from '../data/lessonMeta';
 import type { Lesson } from '../types/curriculum';
 import { CodeBlock } from './CodeBlock';
+import { DocsHome } from './DocsHome';
 
 interface LessonReaderProps {
-  activeLessonId: string;
-  onSelectLesson: (id: string) => void;
+  activeLessonId: string | null;
+  lastLessonId: string | null;
+  onSelectLesson: (id: string | null) => void;
   completedIds: string[];
   onToggleComplete: (id: string) => void;
 }
@@ -33,39 +35,59 @@ const ACTION_STYLE: Record<StepAction, string> = {
 
 export function LessonReader({
   activeLessonId,
+  lastLessonId,
   onSelectLesson,
   completedIds,
   onToggleComplete,
 }: LessonReaderProps) {
   const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
-  const articleTopRef = useRef<HTMLDivElement>(null);
+  const contentTopRef = useRef<HTMLDivElement>(null);
 
   const activeIndex = useMemo(
-    () => Math.max(0, LESSONS.findIndex((l) => l.id === activeLessonId)),
+    () => (activeLessonId ? LESSONS.findIndex((l) => l.id === activeLessonId) : -1),
     [activeLessonId]
   );
-  const activeLesson: Lesson = LESSONS[activeIndex] ?? LESSONS[0];
-  const meta = LESSON_META[activeLesson.id];
+  const activeLesson: Lesson | null =
+    activeIndex >= 0 ? (LESSONS[activeIndex] ?? null) : null;
+  const meta = activeLesson ? LESSON_META[activeLesson.id] : undefined;
   const prevLesson = activeIndex > 0 ? LESSONS[activeIndex - 1] : null;
-  const nextLesson = activeIndex < LESSONS.length - 1 ? LESSONS[activeIndex + 1] : null;
-  const isCompleted = completedIds.includes(activeLesson.id);
+  const nextLesson =
+    activeIndex >= 0 && activeIndex < LESSONS.length - 1
+      ? LESSONS[activeIndex + 1]
+      : null;
+  const isCompleted = activeLesson ? completedIds.includes(activeLesson.id) : false;
 
   useEffect(() => {
-    articleTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    contentTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [activeLessonId]);
 
-  const handleChooseLesson = (id: string) => {
+  const handleChooseLesson = (id: string | null) => {
     onSelectLesson(id);
     setMobileIndexOpen(false);
   };
 
   const indexContent = (
     <nav aria-label="Documentation chapters" className="space-y-6">
-      <div className="flex items-baseline justify-between px-2 text-xs text-zinc-500">
-        <span>Chapters</span>
-        <span className="font-mono tabular-nums">
-          {completedIds.length}/{LESSONS.length}
-        </span>
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between px-2 text-xs text-zinc-500">
+          <span>Docs</span>
+          <span className="font-mono tabular-nums">
+            {completedIds.length}/{LESSONS.length}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleChooseLesson(null)}
+          className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] cursor-pointer transition-colors ${
+            activeLesson === null
+              ? 'bg-zinc-900 font-medium text-zinc-100'
+              : 'text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Overview</span>
+        </button>
       </div>
 
       {SECTIONS.map((section) => {
@@ -85,7 +107,7 @@ export function LessonReader({
             </div>
             <ul className="space-y-0.5">
               {items.map((lesson) => {
-                const active = lesson.id === activeLesson.id;
+                const active = activeLesson?.id === lesson.id;
                 const done = completedIds.includes(lesson.id);
                 return (
                   <li key={lesson.id}>
@@ -143,7 +165,9 @@ export function LessonReader({
             className="flex w-full items-center justify-between rounded-md border border-zinc-800 bg-[#0d0d10] px-3.5 py-2.5 text-left text-sm cursor-pointer"
           >
             <span className="truncate font-medium text-zinc-100">
-              {activeLesson.number}. {activeLesson.title}
+              {activeLesson
+                ? `${activeLesson.number}. ${activeLesson.title}`
+                : 'Overview — Stack Guide'}
             </span>
             <ChevronDown
               className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${
@@ -160,41 +184,60 @@ export function LessonReader({
           )}
         </div>
 
-        {/* Focused Reading Column */}
-        <article
-          ref={articleTopRef}
+        {/* Focused Reading Column or Docs Home */}
+        <div
+          ref={contentTopRef}
           className="py-10 lg:col-span-9 lg:py-12 scroll-mt-16"
         >
-          <div className="max-w-2xl">
-            {/* Chapter Header */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
-              <span>{activeLesson.sectionLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
-                {activeLesson.number} of {LESSONS.length}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{activeLesson.readTime}</span>
-            </div>
-
-            <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <h1 className="text-3xl font-semibold tracking-tight text-zinc-50">
-                {activeLesson.title}
-              </h1>
-
+          {activeLesson === null ? (
+            <DocsHome
+              completedIds={completedIds}
+              lastLessonId={lastLessonId}
+              onSelectLesson={(id) => handleChooseLesson(id)}
+            />
+          ) : (
+            <article className="max-w-2xl">
+              {/* Back to Docs Home */}
               <button
                 type="button"
-                onClick={() => onToggleComplete(activeLesson.id)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  isCompleted
-                    ? 'border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-white'
-                    : 'border-zinc-800 text-zinc-300 hover:border-zinc-500 hover:text-zinc-100'
-                }`}
+                onClick={() => handleChooseLesson(null)}
+                className="mb-4 inline-flex items-center gap-1.5 text-xs text-zinc-500 cursor-pointer transition-colors hover:text-zinc-200"
               >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isCompleted ? 'Completed' : 'Mark read'}</span>
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <span>Docs Overview</span>
               </button>
-            </div>
+
+              {/* Chapter Header */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
+                <span>{activeLesson.sectionLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">
+                  {activeLesson.sectionId === 'prerequisites'
+                    ? `${activeLesson.number} of ${LESSONS.filter((l) => l.sectionId === 'prerequisites').length}`
+                    : `${activeLesson.number} of ${LESSONS.filter((l) => l.sectionId !== 'prerequisites').length}`}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{activeLesson.readTime}</span>
+              </div>
+
+              <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <h1 className="text-3xl font-semibold tracking-tight text-zinc-50">
+                  {activeLesson.title}
+                </h1>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleComplete(activeLesson.id)}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    isCompleted
+                      ? 'border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-white'
+                      : 'border-zinc-800 text-zinc-300 hover:border-zinc-500 hover:text-zinc-100'
+                  }`}
+                >
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isCompleted ? 'Completed' : 'Mark read'}</span>
+                </button>
+              </div>
 
             <p className="mt-3 text-base leading-relaxed text-zinc-400">
               {activeLesson.tagline}
@@ -364,7 +407,7 @@ export function LessonReader({
               className="mt-10 flex flex-col gap-3 border-t border-zinc-800/80 pt-6 sm:flex-row sm:justify-between"
             >
               <div>
-                {prevLesson && (
+                {prevLesson ? (
                   <button
                     type="button"
                     onClick={() => handleChooseLesson(prevLesson.id)}
@@ -375,11 +418,20 @@ export function LessonReader({
                       {prevLesson.number}. {prevLesson.title}
                     </span>
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleChooseLesson(null)}
+                    className="inline-flex items-center gap-2 text-sm text-zinc-400 cursor-pointer transition-colors hover:text-zinc-100"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Docs Overview</span>
+                  </button>
                 )}
               </div>
 
               <div>
-                {nextLesson && (
+                {nextLesson ? (
                   <button
                     type="button"
                     onClick={() => handleChooseLesson(nextLesson.id)}
@@ -390,11 +442,21 @@ export function LessonReader({
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleChooseLesson(null)}
+                    className="inline-flex items-center gap-2 text-sm font-medium text-zinc-100 cursor-pointer transition-colors hover:text-white"
+                  >
+                    <span>Back to Docs Overview</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 )}
               </div>
             </nav>
-          </div>
-        </article>
+            </article>
+          )}
+        </div>
       </div>
     </div>
   );

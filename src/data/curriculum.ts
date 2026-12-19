@@ -1,6 +1,13 @@
 import type { Lesson, SectionMeta } from '../types/curriculum';
+import { PREREQUISITE_LESSONS } from './prerequisites';
 
 export const SECTIONS: SectionMeta[] = [
+  {
+    id: 'prerequisites',
+    number: '00',
+    title: 'Prerequisites',
+    description: 'HTML, CSS, JavaScript, Terminal, HTTP, SQL, and node:fs fundamentals—everything assumed by the main chapters.',
+  },
   {
     id: 'frontend',
     number: '01',
@@ -28,6 +35,8 @@ export const SECTIONS: SectionMeta[] = [
 ];
 
 export const LESSONS: Lesson[] = [
+  ...PREREQUISITE_LESSONS,
+
   // ── 01. FRONTEND ──────────────────────────────────────────────────────────
   {
     id: 'react-19',
