@@ -1,0 +1,6 @@
+{
+  "name": "STEN",
+  "description": "A minimal dark guide that takes complete beginners from a blank computer to a running React 19, Express 5, SQLite, TMDB, Bun, Tauri v2, and Rust app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
