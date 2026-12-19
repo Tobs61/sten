@@ -9,7 +9,9 @@ export interface LessonVisualMeta {
     | 'Edit existing'
     | 'Add new file'
     | 'Install & use'
-    | 'Prerequisite';
+    | 'Prerequisite'
+    | 'Full app'
+    | 'Launch guide';
   shortRole: string;
   startPoint: string;
   flow: [string, string, string];
@@ -75,6 +77,16 @@ export const DOCS_QUICK_FINDER: QuickFinderItem[] = [
     need: 'Package the app for macOS, Windows, or Linux',
     detail: 'Manage packages fast, open a native window, and call safe Rust code.',
     lessonIds: ['bun', 'tauri-v2', 'rust-2024'],
+  },
+  {
+    need: 'Wire everything into one working app',
+    detail: 'Complete copy-paste server/index.ts, App.tsx, end-to-end tests, and Tauri CSP.',
+    lessonIds: ['build-backend', 'build-frontend', 'build-verify', 'build-desktop'],
+  },
+  {
+    need: 'Fix an error, save with Git, or ship publicly',
+    detail: 'Decode crashes, protect .env in Git, and deploy web or desktop builds.',
+    lessonIds: ['ship-debugging', 'ship-git', 'ship-production'],
   },
 ];
 
@@ -304,6 +316,69 @@ export const LESSON_META: Record<string, LessonVisualMeta> = {
     flow: ['React calls invoke("...")', 'Rust command runs natively', 'Typed result returns to UI'],
     stepActions: ['edit', 'edit', 'create', 'edit'],
   },
+  'build-backend': {
+    layers: ['server', 'file', 'api'],
+    statusLabel: 'Full app',
+    shortRole: 'Connects .env, SQLite, and TMDB into one complete Express 5 server with full CRUD routes.',
+    startPoint:
+      'Append the update helper to server/db.ts, then replace server/index.ts with the complete wired server below.',
+    flow: ['Load .env & DB first', 'Handle CRUD & TMDB routes', 'Catch errors as JSON'],
+    stepActions: ['edit', 'edit', 'edit'],
+  },
+  'build-frontend': {
+    layers: ['screen'],
+    statusLabel: 'Full app',
+    shortRole: 'Complete React 19 UI wired to search, save, status edits, notes, delete, export, and errors.',
+    startPoint:
+      'Add WatchlistItem to src/types.ts, then replace src/App.tsx with the complete connected interface below.',
+    flow: ['Search debounces to /api', 'CRUD updates SQLite', 'UI reloads with error safety'],
+    stepActions: ['edit', 'edit'],
+  },
+  'build-verify': {
+    layers: ['screen', 'server', 'file', 'api'],
+    statusLabel: 'Full app',
+    shortRole: 'Smoke-tests Express with curl and verifies saving, editing, and persistence across restarts.',
+    startPoint:
+      'Keep Express running in Tab 1 and Vite in Tab 2, then run the 3 curl checks and 6-point checklist.',
+    flow: ['Test /api with curl', 'Exercise every UI action', 'Restart to confirm persistence'],
+    stepActions: ['run', 'run', 'example'],
+  },
+  'build-desktop': {
+    layers: ['screen', 'shell'],
+    statusLabel: 'Full app',
+    shortRole: 'Tightens Tauri’s CSP allowlist, adds a guarded Rust badge, and boots the full desktop window.',
+    startPoint:
+      'Update security.csp in src-tauri/tauri.conf.json, add CollectionBadge.tsx, and run bun run tauri dev.',
+    flow: ['Allow TMDB & fonts in CSP', 'Guard Rust invoke() safely', 'Launch native desktop app'],
+    stepActions: ['edit', 'create', 'run'],
+  },
+  'ship-debugging': {
+    layers: ['screen', 'server', 'file', 'api', 'shell'],
+    statusLabel: 'Launch guide',
+    shortRole: 'Shows where errors live and decodes the 8 most common crashes in plain English.',
+    startPoint:
+      'Open this page whenever something turns red—check Browser DevTools, Terminal Tab 1, and bun run typecheck.',
+    flow: ['Pick the failing layer', 'Read the first app line', 'Fix one thing & re-test'],
+    stepActions: ['example', 'example', 'example'],
+  },
+  'ship-git': {
+    layers: ['shell'],
+    statusLabel: 'Launch guide',
+    shortRole: 'Sets up a safe .gitignore (hiding .env & data/*.db) and teaches daily Git save checkpoints.',
+    startPoint:
+      'Create .gitignore in app/ before running git init so secrets and build files are never uploaded to GitHub.',
+    flow: ['Ignore secrets & artifacts', 'Check git status first', 'Commit working checkpoints'],
+    stepActions: ['create', 'run', 'run'],
+  },
+  'ship-production': {
+    layers: ['screen', 'server', 'file', 'shell'],
+    statusLabel: 'Launch guide',
+    shortRole: 'Explains web deployment vs. Tauri desktop installers, env vars, SQLite disks, and pre-launch checks.',
+    startPoint:
+      'Choose Path A (single Express web server) or Path B (Tauri installer + hosted API / sidecar / Rust).',
+    flow: ['Typecheck & build dist/', 'Pick backend hosting path', 'Run pre-launch checklist'],
+    stepActions: ['run', 'example', 'run'],
+  },
 };
 
 export const SECTION_LAYER_HINT: Record<string, string> = {
@@ -312,6 +387,8 @@ export const SECTION_LAYER_HINT: Record<string, string> = {
   backend: 'Server & File',
   services: 'API',
   desktop: 'Shell',
+  build: 'End-to-End',
+  ship: 'Launch',
 };
 
 export const SECTION_BEGINNER_NOTE: Record<string, string> = {
@@ -320,4 +397,6 @@ export const SECTION_BEGINNER_NOTE: Record<string, string> = {
   backend: 'The behind-the-scenes engine running in Node.js. Keeps secrets hidden, handles requests, and saves data in data/.',
   services: 'Outside websites your app pulls live data and images from so you don’t have to type everything yourself.',
   desktop: 'The tools that install your packages and turn the finished web app into a real downloadable desktop app.',
+  build: 'Put everything together into one complete, working Movie Watchlist app—every import, route, state hook, and check wired end-to-end.',
+  ship: 'The real-world skills you need once the code works: decoding errors, saving safely with Git, and shipping to users.',
 };

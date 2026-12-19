@@ -43,7 +43,7 @@ export function DocsHome({
         </h1>
 
         <p className="mt-3.5 text-base leading-relaxed text-zinc-400">
-          You don’t need to know all 17 technologies—or even the basics—before opening Docs. Start with the 8 short <span className="text-zinc-200">Prerequisites</span> if you’re new, or jump straight to the exact chapter you need below.
+          Everything you need to go from zero to a shipped app—not just isolated snippets. Learn the basics in <span className="text-zinc-200">Prerequisites</span>, study the 17 stack chapters, wire a complete app in <span className="text-zinc-200">Build the Full App</span>, then debug, commit with Git, and ship it.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -126,10 +126,10 @@ export function DocsHome({
 
           <div className="bg-[#0d0d10] p-4">
             <h3 className="text-xs font-semibold text-zinc-100">
-              Two ways to read
+              Full path (or jump in)
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-              Skim <span className="font-mono text-zinc-200">P1 → P8</span> first if you’re new, then follow <span className="font-mono text-zinc-200">01 → 17</span> in order—or jump straight to any topic below.
+              Follow <span className="font-mono text-zinc-200">P1–P8</span> → <span className="font-mono text-zinc-200">01–17</span> → <span className="font-mono text-zinc-200">B1–B4</span> → <span className="font-mono text-zinc-200">S1–S3</span> for the complete journey, or use the quick finder below anytime.
             </p>
           </div>
         </div>
@@ -183,12 +183,12 @@ export function DocsHome({
 
       {/* Complete Tech Stack Explained */}
       <section className="py-10">
-        <p className="font-mono text-xs text-zinc-500">03 · Tech stack explained</p>
+        <p className="font-mono text-xs text-zinc-500">03 · Complete index</p>
         <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-zinc-50">
-          What every piece of the stack does
+          Every guide and what it covers
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-          A plain-English summary of the 8 prerequisite guides and all 17 stack chapters, grouped by layer. Click any row to open its full guide.
+          A plain-English summary of all {LESSONS.length} guides: 8 prerequisites, 17 stack chapters, 4 end-to-end build guides, and 3 debugging, Git &amp; shipping guides.
         </p>
 
         <div className="mt-8 space-y-10">

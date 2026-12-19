@@ -1,4 +1,11 @@
-export type SectionId = 'prerequisites' | 'frontend' | 'backend' | 'services' | 'desktop';
+export type SectionId =
+  | 'prerequisites'
+  | 'frontend'
+  | 'backend'
+  | 'services'
+  | 'desktop'
+  | 'build'
+  | 'ship';
 
 export interface CodeBlock {
   filename: string;

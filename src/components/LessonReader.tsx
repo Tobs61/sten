@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, LayoutGrid } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  LayoutGrid,
+  Search,
+  X,
+} from 'lucide-react';
 import { LESSONS, SECTIONS } from '../data/curriculum';
 import {
   LAYER_DEFS,
@@ -41,7 +49,22 @@ export function LessonReader({
   onToggleComplete,
 }: LessonReaderProps) {
   const [mobileIndexOpen, setMobileIndexOpen] = useState(false);
+  const [sidebarQuery, setSidebarQuery] = useState('');
   const contentTopRef = useRef<HTMLDivElement>(null);
+
+  const normalizedQuery = sidebarQuery.trim().toLowerCase();
+  const visibleLessons = useMemo(() => {
+    if (!normalizedQuery) return LESSONS;
+    return LESSONS.filter((lesson) => {
+      const role = LESSON_META[lesson.id]?.shortRole ?? '';
+      return (
+        lesson.title.toLowerCase().includes(normalizedQuery) ||
+        lesson.number.toLowerCase().includes(normalizedQuery) ||
+        lesson.sectionLabel.toLowerCase().includes(normalizedQuery) ||
+        role.toLowerCase().includes(normalizedQuery)
+      );
+    });
+  }, [normalizedQuery]);
 
   const activeIndex = useMemo(
     () => (activeLessonId ? LESSONS.findIndex((l) => l.id === activeLessonId) : -1),
@@ -88,11 +111,42 @@ export function LessonReader({
           <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Overview</span>
         </button>
+
+        <div className="relative pt-1">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-[calc(50%+2px)] h-3.5 w-3.5 -translate-y-1/2 text-zinc-600"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={sidebarQuery}
+            onChange={(e) => setSidebarQuery(e.target.value)}
+            placeholder="Filter guides..."
+            aria-label="Filter documentation guides"
+            className="w-full rounded-md border border-zinc-800/90 bg-zinc-950 py-1.5 pl-8 pr-7 text-xs text-zinc-200 placeholder:text-zinc-600 outline-none transition-colors focus:border-zinc-600"
+          />
+          {sidebarQuery && (
+            <button
+              type="button"
+              onClick={() => setSidebarQuery('')}
+              aria-label="Clear filter"
+              className="absolute right-2 top-[calc(50%+2px)] -translate-y-1/2 text-zinc-500 cursor-pointer hover:text-zinc-200"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {SECTIONS.map((section) => {
-        const items = LESSONS.filter((l) => l.sectionId === section.id);
-        const layerHint = SECTION_LAYER_HINT[section.id];
+      {visibleLessons.length === 0 ? (
+        <p className="px-2 text-xs text-zinc-500">
+          No guides match “{sidebarQuery.trim()}”.
+        </p>
+      ) : (
+        SECTIONS.map((section) => {
+          const items = visibleLessons.filter((l) => l.sectionId === section.id);
+          if (items.length === 0) return null;
+          const layerHint = SECTION_LAYER_HINT[section.id];
         return (
           <div key={section.id}>
             <div className="mb-1.5 flex items-baseline justify-between gap-2 px-2">
@@ -143,7 +197,8 @@ export function LessonReader({
             </ul>
           </div>
         );
-      })}
+        })
+      )}
     </nav>
   );
 
@@ -212,9 +267,24 @@ export function LessonReader({
                 <span>{activeLesson.sectionLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">
-                  {activeLesson.sectionId === 'prerequisites'
-                    ? `${activeLesson.number} of ${LESSONS.filter((l) => l.sectionId === 'prerequisites').length}`
-                    : `${activeLesson.number} of ${LESSONS.filter((l) => l.sectionId !== 'prerequisites').length}`}
+                  {(() => {
+                    const isStack =
+                      activeLesson.sectionId === 'frontend' ||
+                      activeLesson.sectionId === 'backend' ||
+                      activeLesson.sectionId === 'services' ||
+                      activeLesson.sectionId === 'desktop';
+                    const total = isStack
+                      ? LESSONS.filter(
+                          (l) =>
+                            l.sectionId === 'frontend' ||
+                            l.sectionId === 'backend' ||
+                            l.sectionId === 'services' ||
+                            l.sectionId === 'desktop'
+                        ).length
+                      : LESSONS.filter((l) => l.sectionId === activeLesson.sectionId)
+                          .length;
+                    return `${activeLesson.number} of ${total}`;
+                  })()}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{activeLesson.readTime}</span>

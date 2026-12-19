@@ -1,5 +1,7 @@
 import type { Lesson, SectionMeta } from '../types/curriculum';
+import { FULL_BUILD_LESSONS } from './fullBuildLessons';
 import { PREREQUISITE_LESSONS } from './prerequisites';
+import { SHIP_LESSONS } from './shipLessons';
 
 export const SECTIONS: SectionMeta[] = [
   {
@@ -31,6 +33,18 @@ export const SECTIONS: SectionMeta[] = [
     number: '04',
     title: 'Desktop Shell & Tooling',
     description: 'Manage packages fast with Bun, wrap the interface in a native Tauri v2 window, and write safe Rust commands.',
+  },
+  {
+    id: 'build',
+    number: '05',
+    title: 'Build the Full App',
+    description: 'Wire every piece into one complete, working Movie Watchlist app—backend, React UI, verification, and desktop shell.',
+  },
+  {
+    id: 'ship',
+    number: '06',
+    title: 'Debug, Git & Ship',
+    description: 'Read real errors fast, save safe Git checkpoints without leaking secrets, and deploy to the web or desktop.',
   },
 ];
 
@@ -1479,4 +1493,6 @@ export async function safeCollectionSummary(name: string, count: number) {
       fix: 'Add every #[tauri::command] to tauri::generate_handler![...] and prefer passing &str slices when a function only needs to read a string.',
     },
   },
+  ...FULL_BUILD_LESSONS,
+  ...SHIP_LESSONS,
 ];

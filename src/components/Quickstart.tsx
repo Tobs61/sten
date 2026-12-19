@@ -518,10 +518,10 @@ bun run tauri dev`,
       <section className="mt-4 flex flex-col gap-4 rounded-lg border border-zinc-800 bg-[#0d0d10] p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-zinc-100">
-            Ready to build Stage 01 through Stage 04?
+            Ready to learn the stack and build the full app?
           </h2>
           <p className="mt-1 text-sm text-zinc-400">
-            Open Docs and work through all 17 technologies in order until your desktop installer builds.
+            Open Docs to go from Prerequisites through all 17 stack chapters, wire the full Movie Watchlist app end-to-end, and debug, commit with Git, and ship it.
           </p>
         </div>
         <button
